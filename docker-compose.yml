@@ -1,0 +1,50 @@
+version: '3.9'
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: smartattendance-db
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: SmartAttendanceDB
+      MYSQL_USER: sa
+      MYSQL_PASSWORD: sapassword
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - smartattendance-network
+
+  backend:
+    build:
+      context: ./SmartAttendance.Api
+      dockerfile: Dockerfile
+    container_name: smartattendance-api
+    environment:
+      ConnectionStrings__DefaultConnection: "Server=db;Database=SmartAttendanceDB;User=sa;Password=sapassword;"
+    depends_on:
+      - db
+    ports:
+      - "7042:80"
+    networks:
+      - smartattendance-network
+
+  frontend:
+    build:
+      context: ./SmartAttendance.Web
+      dockerfile: Dockerfile
+    container_name: smartattendance-web
+    depends_on:
+      - backend
+    ports:
+      - "7291:80"
+    networks:
+      - smartattendance-network
+
+volumes:
+  db_data:
+
+networks:
+  smartattendance-network:
+    driver: bridge
